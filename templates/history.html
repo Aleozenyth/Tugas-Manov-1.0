@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sejarah Basa Walikan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --background-color: #f0f4f8;
+            --container-bg: #ffffff;
+            --text-color: #333333;
+            --subtle-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--background-color);
+            background-image: url("{{ url_for('static', filename='AI_MENYALA_BOSKU.png') }}");
+            background-size: cover;
+            background-position: center;
+        }
+        .container {
+            background: var(--container-bg);
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: var(--subtle-shadow);
+            width: 600px;
+            text-align: center;
+        }
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+        p {
+            color: var(--text-color);
+            text-align: justify;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+        .btn-lanjut {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn-lanjut:hover {
+            background-color: #357abd;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Sejarah Basa Walikan</h1>
+        <p>
+            Basa Walikan Malangan (atau 'Osob Kiwalan') adalah sebuah dialek sosial yang unik dari kota Malang, Jawa Timur. Dialek ini muncul sebagai bahasa 'rahasia' di kalangan tertentu dan menjadi sangat populer di era 80-an.
+        </p>
+        <p>
+            Cara kerjanya adalah dengan membalik kata dari belakang ke depan, seperti 'Malang' menjadi 'Ngalam' dan 'kamu' menjadi 'umak'. Ini adalah simbol keakraban dan identitas Arek Malang (Kera Ngalam).
+        </p>
+        
+        <a href="/translate" class="btn-lanjut">Lanjut ke Translator &rarr;</a>
+    </div>
+</body>
+</html>

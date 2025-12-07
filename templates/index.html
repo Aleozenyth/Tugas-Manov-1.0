@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-R">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translator Walikan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --background-color: #f0f4f8;
+            --container-bg: #ffffff;
+            --text-color: #333333;
+            --subtle-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--background-color);
+            background-image: url("{{ url_for('static', filename='AI_MENYALA_BOSKU.png') }}");
+            background-size: cover;
+            background-position: center;
+        }
+        .container {
+            background: var(--container-bg);
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: var(--subtle-shadow);
+            width: 700px; /* Perlebar kontainer */
+            transition: transform 0.3s ease;
+        }
+        
+        /* === BAGIAN KONTROL BAHASA BARU === */
+        .language-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .language-select {
+            flex: 1; /* Ambil ruang yang sama */
+            padding: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        #swap-button {
+            margin: 0 1rem;
+            padding: 10px;
+            background: none;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        #swap-button:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: rotate(180deg);
+        }
+        /* === AKHIR BAGIAN BARU === */
+
+        .text-areas {
+            display: flex;
+            gap: 1rem;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box; /* Penting untuk layout flex */
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        button[type="submit"] {
+            /* display: none; */ /* Baris ini dihapus/dikomentari */
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: whitesmoke;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: 1.5rem; /* Tambahkan ini untuk memberi jarak */
+        }
+        button[type="submit"]:hover {
+             background-color: #357abd;
+             transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <form method="post" id="translate-form">
+            
+            <div class="language-controls">
+                <select name="bahasa_sumber" id="bahasa_sumber" class="language-select">
+                    <option value="asli" {% if selected_source == 'asli' %}selected{% endif %}>Bahasa Asli</option>
+                    <option value="walik" {% if selected_source == 'walik' %}selected{% endif %}>Bahasa Walikan</option>
+                </select>
+                
+                <button type="button" id="swap-button" title="Tukar Bahasa">&harr;</button>
+
+                <select name="bahasa_tujuan" id="bahasa_tujuan" class="language-select">
+                    <option value="asli" {% if selected_target == 'asli' %}selected{% endif %}>Bahasa Asli</option>
+                    <option value="walik" {% if selected_target == 'walik' %}selected{% endif %}>Bahasa Walikan</option>
+                </select>
+            </div>
+
+            <div class="text-areas">
+                <textarea name="text_to_translate" rows="5" placeholder="Masukkan teks...">{{ text_input }}</textarea>
+                <textarea name="text_result" rows="5" placeholder="Hasil..." readonly>{{ translation_result }}</textarea>
+            </div>
+
+            <button type="submit" id="submit-button">Terjemahkan</button>
+        </form>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('translate-form');
+            const textarea = document.querySelector('textarea[name="text_to_translate"]');
+            const swapButton = document.getElementById('swap-button');
+            const sourceSelect = document.getElementById('bahasa_sumber');
+            const targetSelect = document.getElementById('bahasa_tujuan');
+
+            // 1. Fitur Submit saat menekan 'Enter'
+            textarea.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    form.submit();
+                }
+            });
+
+            // 2. Fitur Tombol 'Swap' (Tukar)
+            swapButton.addEventListener('click', function() {
+                // Tukar nilai yang dipilih di dropdown
+                const tempValue = sourceSelect.value;
+                sourceSelect.value = targetSelect.value;
+                targetSelect.value = tempValue;
+                
+                // (Opsional) Langsung submit form setelah ditukar
+                // form.submit(); 
+            });
+
+            // 3. Mencegah dropdown sumber & tujuan sama
+            function syncDropdowns(changedElement) {
+                if (sourceSelect.value === targetSelect.value) {
+                    if (changedElement.id === 'bahasa_sumber') {
+                        targetSelect.value = (sourceSelect.value === 'asli') ? 'walik' : 'asli';
+                    } else {
+                        sourceSelect.value = (targetSelect.value === 'asli') ? 'walik' : 'asli';
+                    }
+                }
+            }
+            sourceSelect.addEventListener('change', () => syncDropdowns(sourceSelect));
+            targetSelect.addEventListener('change', () => syncDropdowns(targetSelect));
+        });
+    </script>
+</body>
+</html>
